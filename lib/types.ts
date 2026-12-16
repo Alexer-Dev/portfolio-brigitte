@@ -1,3 +1,5 @@
+// Core data types used across the portfolio
+
 export interface Project {
   id: string;
   title: string;

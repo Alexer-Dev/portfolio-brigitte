@@ -1,171 +1,148 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { Video } from '@/lib/types';
+import { useRef, useState, KeyboardEvent } from 'react';
+import { Play } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
 import { useI18n } from '@/lib/i18n';
-import { Play, X, Film, Clapperboard } from 'lucide-react';
+import { VIDEO_CATS, VIDEOS, VIDEO_PROFILES, VideoItem } from '@/lib/data';
+import { SocialIcon } from '@/components/social-icons';
+import { Sparkle, SectionRule } from '@/components/ornaments';
 import { cn } from '@/lib/utils';
 
-const videoCategoryKeys = [
-  { value: 'all', key: 'videos.all', icon: Film },
-  { value: 'reel', key: 'videos.reels', icon: Clapperboard },
-  { value: 'tiktok', key: 'videos.tiktok', icon: Play },
-  { value: 'youtube', key: 'videos.youtube', icon: Play },
-];
+const PLATFORM_NAME: Record<VideoItem['platform'], string> = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
 
-export default function VideosSection() {
-  const { t } = useI18n();
-  const [videos, setVideos] = useState<Video[]>([]);
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
-  const revealRef = useScrollReveal();
+const EXTS = ['jpg', 'png', 'webp'];
 
-  useEffect(() => {
-    const fetchVideos = async () => {
-      const { data } = await supabase
-        .from('videos')
-        .select('*')
-        .order('sort_order', { ascending: true });
-      if (data) setVideos(data);
-    };
-    fetchVideos();
-  }, []);
+function VideoCard({ v, i }: { v?: VideoItem; i: number }) {
+  const { t, l } = useI18n();
+  const [ext, setExt] = useState(0);
+  const src = v ? (v.thumb ?? (ext < EXTS.length ? `/videos/${v.id}.${EXTS[ext]}` : '')) : '';
+  const title = v?.title ? l(v.title) : v ? `${PLATFORM_NAME[v.platform]}` : t('videos.soon');
+  const live = !!v?.url;
 
-  const filtered = activeCategory === 'all'
-    ? videos
-    : videos.filter((v) => v.category === activeCategory);
-
-  const featured = videos.find((v) => v.is_featured);
-
-  return (
-    <section id="videos" className="relative py-32 px-6" ref={revealRef}>
-      <div className="max-w-7xl mx-auto">
-        <div className="scroll-reveal mb-12">
-          <span className="font-mono text-xs tracking-widest text-violet uppercase">
-            {t('videos.tag')}
-          </span>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display mt-3">
-            {t('videos.title1')} <span className="text-violet italic">{t('videos.title2')}</span>
-          </h2>
-        </div>
-
-        {featured && (
-          <div
-            className="scroll-reveal relative aspect-video rounded-2xl overflow-hidden mb-16 group cursor-pointer retro-border"
-            onClick={() => setSelectedVideo(featured)}
-          >
-            <img
-              src={featured.thumbnail_url}
-              alt={featured.title}
-              className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-20 h-20 rounded-full bg-violet/20 backdrop-blur flex items-center justify-center group-hover:bg-violet/40 transition-all duration-500 animate-pulse-violet">
-                <Play className="w-8 h-8 text-white ml-1" fill="white" />
-              </div>
-            </div>
-            <div className="absolute bottom-6 left-6 right-6">
-              <span className="px-3 py-1 rounded-full text-xs font-mono bg-violet/20 text-violet border border-violet/20 mb-3 inline-block">
-                {t('videos.featured')}
-              </span>
-              <h3 className="text-2xl font-display text-white">{featured.title}</h3>
-              <p className="text-sm text-white/60 font-body mt-1">{featured.description}</p>
-            </div>
+  const body = (
+    <>
+      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/10 bg-card transition-colors duration-300 group-hover:border-champagne/50">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" loading="lazy" onError={() => setExt((n) => n + 1)} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-b from-primary/40 via-card to-background flex items-center justify-center">
+            <Sparkle className="w-10 opacity-30" twinkle />
           </div>
         )}
-
-        <div className="scroll-reveal flex flex-wrap gap-2 mb-8">
-          {videoCategoryKeys.map(({ value, key, icon: Icon }) => (
-            <button
-              key={value}
-              onClick={() => setActiveCategory(value)}
-              className={cn(
-                'flex items-center gap-2 px-5 py-2 rounded-full text-sm font-body transition-all duration-300',
-                activeCategory === value
-                  ? 'bg-violet text-white violet-glow-sm'
-                  : 'border border-white/10 text-muted-foreground hover:border-violet/30 hover:text-foreground'
-              )}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {t(key)}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((video, i) => (
-            <div
-              key={video.id}
-              className="scroll-reveal group cursor-pointer"
-              style={{ transitionDelay: `${i * 100}ms` }}
-              onClick={() => setSelectedVideo(video)}
-            >
-              <div className="relative aspect-video rounded-xl overflow-hidden retro-border">
-                <img
-                  src={video.thumbnail_url}
-                  alt={video.title}
-                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-all duration-300" />
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-                  <div className="w-12 h-12 rounded-full bg-violet/30 backdrop-blur flex items-center justify-center">
-                    <Play className="w-5 h-5 text-white ml-0.5" fill="white" />
-                  </div>
-                </div>
-                <div className="absolute top-3 right-3">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-black/50 backdrop-blur text-violet uppercase">
-                    {video.category}
-                  </span>
-                </div>
-              </div>
-              <div className="mt-3 px-1">
-                <h4 className="font-display text-base text-foreground group-hover:text-violet transition-colors">
-                  {video.title}
-                </h4>
-                <p className="text-xs text-muted-foreground font-body mt-1 line-clamp-1">
-                  {video.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+        {v && (
+          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/45 backdrop-blur px-2 py-1 text-[10px] tracking-wide text-champagne">
+            <SocialIcon id={v.platform} className="w-3 h-3" />
+            {PLATFORM_NAME[v.platform]}
+          </span>
+        )}
+        {live && (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="w-12 h-12 rounded-full bg-champagne/90 text-background flex items-center justify-center shadow-lg opacity-90 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 scale-90 group-hover:scale-100 transition-all duration-300">
+              <Play className="w-5 h-5 ml-0.5" fill="currentColor" />
+            </span>
+          </span>
+        )}
+        {!live && (
+          <span className="absolute bottom-3 inset-x-0 text-center text-[11px] tracking-[0.18em] uppercase text-foreground/50">{t('videos.soon')}</span>
+        )}
       </div>
+      <p className="mt-2.5 text-xs sm:text-[13px] text-center text-foreground/75 leading-snug line-clamp-2">{v?.title ? title : ''}</p>
+    </>
+  );
 
-      {selectedVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-          <div
-            className="absolute inset-0 bg-black/90 backdrop-blur-sm"
-            onClick={() => setSelectedVideo(null)}
-          />
-          <div className="relative w-full max-w-4xl animate-scale-in">
-            <button
-              onClick={() => setSelectedVideo(null)}
-              className="absolute -top-12 right-0 p-2 rounded-full text-white hover:text-violet transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <div className="aspect-video rounded-2xl overflow-hidden bg-card border border-white/10">
-              <img
-                src={selectedVideo.thumbnail_url}
-                alt={selectedVideo.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-20 h-20 rounded-full bg-violet/20 backdrop-blur flex items-center justify-center mx-auto mb-4 animate-pulse-violet">
-                    <Play className="w-8 h-8 text-white ml-1" fill="white" />
-                  </div>
-                  <p className="font-display text-xl text-white">{selectedVideo.title}</p>
-                  <p className="text-sm text-white/60 font-body mt-2">{selectedVideo.description}</p>
-                </div>
+  const style = { animationDelay: `${i * 70}ms` };
+  return live ? (
+    <a href={v!.url} target="_blank" rel="noopener noreferrer" style={style} className="vid-in group block"
+       aria-label={`${title} · ${t('videos.watch')} ${PLATFORM_NAME[v!.platform]}`}>{body}</a>
+  ) : (
+    <div style={style} className="vid-in group block" aria-hidden={!v}>{body}</div>
+  );
+}
+
+export default function VideosSection() {
+  const { t, l } = useI18n();
+  const ref = useScrollReveal();
+  const [active, setActive] = useState(VIDEO_CATS[0].id);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const list = VIDEOS.filter((v) => v.cat === active);
+  const cards: (VideoItem | undefined)[] = list.length ? list : [undefined, undefined, undefined, undefined];
+  const cat = VIDEO_CATS.find((c) => c.id === active)!;
+  const profiles = VIDEO_PROFILES.filter((p) => p.href);
+
+  const onKey = (e: KeyboardEvent, idx: number) => {
+    const n = VIDEO_CATS.length;
+    const next = ['ArrowDown', 'ArrowRight'].includes(e.key) ? (idx + 1) % n : ['ArrowUp', 'ArrowLeft'].includes(e.key) ? (idx - 1 + n) % n : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(VIDEO_CATS[next].id);
+    tabs.current[next]?.focus();
+  };
+
+  return (
+    <section id="videos" ref={ref} className="relative py-24 px-6">
+      <div className="max-w-6xl mx-auto">
+        <div className="grid gap-8 lg:gap-10 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+          {/* IZQUIERDA: tipos de contenido */}
+          <div className="reveal">
+            <h2 className="text-4xl sm:text-5xl text-champagne leading-tight">{t('videos.heading')}</h2>
+            <p className="mt-3 text-foreground/65">{t('videos.lead')}</p>
+
+            <div role="tablist" aria-orientation="vertical" aria-label={t('videos.heading')}
+                 className="mt-8 -mx-6 px-6 lg:mx-0 lg:px-0 flex lg:flex-col gap-2.5 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 [scrollbar-width:none]">
+              {VIDEO_CATS.map((c, idx) => {
+                const on = c.id === active;
+                const n = VIDEOS.filter((v) => v.cat === c.id).length;
+                return (
+                  <button key={c.id} ref={(el) => { tabs.current[idx] = el; }} role="tab" id={`vtab-${c.id}`}
+                    aria-selected={on} aria-controls="videos-panel" tabIndex={on ? 0 : -1}
+                    onClick={() => setActive(c.id)} onKeyDown={(e) => onKey(e, idx)}
+                    className={cn(
+                      'group shrink-0 flex items-center gap-4 rounded-full border px-5 py-3 text-left transition-all duration-300',
+                      on ? 'bg-champagne text-background border-champagne' : 'border-white/15 text-foreground/80 hover:border-champagne/50 hover:text-champagne'
+                    )}>
+                    <span className={cn('text-sm tabular-nums', on ? 'text-background/60' : 'text-champagne/70')}>{String(idx + 1).padStart(2, '0')}</span>
+                    <span className="text-base tracking-wide whitespace-nowrap">{l(c.label)}</span>
+                    <span className={cn('ml-auto hidden lg:block text-xs tabular-nums', on ? 'text-background/60' : 'text-foreground/40')}>{n ? String(n).padStart(2, '0') : '—'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* DERECHA: videos de la categoría activa */}
+          <div id="videos-panel" role="tabpanel" aria-labelledby={`vtab-${active}`}
+               className="reveal relative rounded-3xl border border-white/12 bg-card/40 p-5 sm:p-7" style={{ transitionDelay: '.1s' }}>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="text-2xl sm:text-3xl tracking-[0.12em] uppercase text-foreground">
+                  {t('videos.title1')} <span className="font-title font-bold text-champagne">{t('videos.title2')}</span>
+                </h3>
+                <p className="mt-1 text-sm text-foreground/55">{l(cat.label)}</p>
               </div>
+              {profiles.length > 0 && (
+                <div className="flex items-center gap-2 rounded-full border border-champagne/40 pl-4 pr-1.5 py-1.5 text-[11px] tracking-[0.16em] uppercase text-champagne/90">
+                  <span>{t('videos.more')}</span>
+                  {profiles.map((p) => (
+                    <a key={p.id} href={p.href} target="_blank" rel="noopener noreferrer" aria-label={`${p.label}`}
+                       className="w-8 h-8 rounded-full border border-champagne/40 flex items-center justify-center hover:bg-champagne hover:text-background transition-colors">
+                      <SocialIcon id={p.id} className="w-4 h-4" />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+            <SectionRule className="mt-5" />
+
+            <div key={active} className="mt-6 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
+              {cards.map((v, i) => <VideoCard key={v?.id ?? i} v={v} i={i} />)}
             </div>
           </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

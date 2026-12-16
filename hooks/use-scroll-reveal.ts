@@ -2,6 +2,19 @@
 
 import { useEffect, useRef } from 'react';
 
+const REVEAL_CLASSES = [
+  '.reveal',
+  '.scroll-reveal',
+  '.scroll-reveal-left',
+  '.scroll-reveal-right',
+  '.scroll-reveal-scale',
+];
+
+/**
+ * Attaches an IntersectionObserver to the returned ref.
+ * When a child element with a reveal class enters the viewport,
+ * it receives the "revealed" class which triggers the CSS animation.
+ */
 export function useScrollReveal(threshold = 0.1) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -14,23 +27,20 @@ export function useScrollReveal(threshold = 0.1) {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('revealed');
+            // Stop observing once revealed — no need to keep watching
+            observer.unobserve(entry.target);
           }
         });
       },
       { threshold, rootMargin: '0px 0px -50px 0px' }
     );
 
-    const children = el.querySelectorAll(
-      '.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale'
-    );
-    children.forEach((child) => observer.observe(child));
+    // Observe child elements with reveal classes
+    const selector = REVEAL_CLASSES.join(', ');
+    el.querySelectorAll(selector).forEach((child) => observer.observe(child));
 
-    if (
-      el.classList.contains('scroll-reveal') ||
-      el.classList.contains('scroll-reveal-left') ||
-      el.classList.contains('scroll-reveal-right') ||
-      el.classList.contains('scroll-reveal-scale')
-    ) {
+    // Also observe the container itself if it has a reveal class
+    if (REVEAL_CLASSES.some((cls) => el.classList.contains(cls.slice(1)))) {
       observer.observe(el);
     }
 

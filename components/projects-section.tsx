@@ -8,13 +8,15 @@ import { useI18n } from '@/lib/i18n';
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const categoryKeys = [
-  { value: 'all', key: 'projects.all' },
-  { value: 'branding', key: 'projects.branding' },
+const CATEGORY_FILTERS = [
+  { value: 'all',          key: 'projects.all' },
+  { value: 'branding',     key: 'projects.branding' },
   { value: 'social-media', key: 'projects.social' },
-  { value: 'campaigns', key: 'projects.campaigns' },
-  { value: 'content', key: 'projects.content' },
-];
+  { value: 'campaigns',    key: 'projects.campaigns' },
+  { value: 'content',      key: 'projects.content' },
+] as const;
+
+const SCROLL_AMOUNT = 400;
 
 export default function ProjectsSection() {
   const { t } = useI18n();
@@ -26,46 +28,49 @@ export default function ProjectsSection() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const revealRef = useScrollReveal();
 
+  // Load all projects on mount
   useEffect(() => {
-    const fetchProjects = async () => {
-      const { data } = await supabase
-        .from('projects')
-        .select('*')
-        .order('sort_order', { ascending: true });
-      if (data) setProjects(data);
-    };
-    fetchProjects();
+    supabase
+      .from('projects')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .then(({ data }) => { if (data) setProjects(data); });
   }, []);
 
+  // Load images whenever a project is opened
   useEffect(() => {
     if (!selectedProject) return;
-    const fetchImages = async () => {
-      const { data } = await supabase
-        .from('project_images')
-        .select('*')
-        .eq('project_id', selectedProject.id)
-        .order('sort_order', { ascending: true });
-      if (data) setProjectImages(data);
-      setCurrentImageIdx(0);
-    };
-    fetchImages();
+
+    supabase
+      .from('project_images')
+      .select('*')
+      .eq('project_id', selectedProject.id)
+      .order('sort_order', { ascending: true })
+      .then(({ data }) => {
+        if (data) setProjectImages(data);
+        setCurrentImageIdx(0);
+      });
   }, [selectedProject]);
 
-  const filtered = activeCategory === 'all'
-    ? projects
-    : projects.filter((p) => p.category === activeCategory);
+  const filteredProjects =
+    activeCategory === 'all'
+      ? projects
+      : projects.filter((p) => p.category === activeCategory);
 
   const scrollHorizontal = (direction: 'left' | 'right') => {
-    if (!scrollContainerRef.current) return;
-    const amount = 400;
-    scrollContainerRef.current.scrollBy({
-      left: direction === 'left' ? -amount : amount,
+    scrollContainerRef.current?.scrollBy({
+      left: direction === 'left' ? -SCROLL_AMOUNT : SCROLL_AMOUNT,
       behavior: 'smooth',
     });
   };
 
+  const closeModal = () => setSelectedProject(null);
+
+  const currentImage = projectImages[currentImageIdx];
+
   return (
     <section id="projects" className="relative py-32" ref={revealRef}>
+      {/* Section header */}
       <div className="px-6 max-w-7xl mx-auto mb-12">
         <div className="scroll-reveal">
           <span className="font-mono text-xs tracking-widest text-violet uppercase">
@@ -76,8 +81,9 @@ export default function ProjectsSection() {
           </h2>
         </div>
 
+        {/* Category filter buttons */}
         <div className="scroll-reveal flex flex-wrap gap-2 mt-8">
-          {categoryKeys.map(({ value, key }) => (
+          {CATEGORY_FILTERS.map(({ value, key }) => (
             <button
               key={value}
               onClick={() => setActiveCategory(value)}
@@ -94,10 +100,12 @@ export default function ProjectsSection() {
         </div>
       </div>
 
+      {/* Horizontal scroll carousel */}
       <div className="relative scroll-reveal">
         <div className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-10">
           <button
             onClick={() => scrollHorizontal('left')}
+            aria-label="Scroll left"
             className="p-2 rounded-full bg-card/80 backdrop-blur border border-white/10 text-foreground hover:border-violet/30 transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -106,6 +114,7 @@ export default function ProjectsSection() {
         <div className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-10">
           <button
             onClick={() => scrollHorizontal('right')}
+            aria-label="Scroll right"
             className="p-2 rounded-full bg-card/80 backdrop-blur border border-white/10 text-foreground hover:border-violet/30 transition-all"
           >
             <ChevronRight className="w-5 h-5" />
@@ -117,7 +126,7 @@ export default function ProjectsSection() {
           className="flex gap-6 overflow-x-auto px-6 pb-6 snap-x snap-mandatory scrollbar-hide"
           style={{ scrollbarWidth: 'none' }}
         >
-          {filtered.map((project, i) => (
+          {filteredProjects.map((project, i) => (
             <div
               key={project.id}
               className="flex-shrink-0 w-[85vw] sm:w-[400px] lg:w-[450px] snap-start group cursor-pointer"
@@ -157,36 +166,43 @@ export default function ProjectsSection() {
         </div>
       </div>
 
+      {/* Project detail modal */}
       {selectedProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+          {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            onClick={() => setSelectedProject(null)}
+            onClick={closeModal}
           />
+
           <div className="relative bg-card border border-white/10 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto animate-scale-in">
             <button
-              onClick={() => setSelectedProject(null)}
+              onClick={closeModal}
+              aria-label="Close project"
               className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
 
+            {/* Image gallery or single thumbnail */}
             {projectImages.length > 0 ? (
               <div className="relative aspect-video">
                 <img
-                  src={projectImages[currentImageIdx]?.image_url || selectedProject.thumbnail_url}
-                  alt={projectImages[currentImageIdx]?.caption || selectedProject.title}
+                  src={currentImage?.image_url ?? selectedProject.thumbnail_url}
+                  alt={currentImage?.caption ?? selectedProject.title}
                   className="w-full h-full object-cover rounded-t-2xl"
                 />
+                {/* Dot navigation for multiple images */}
                 {projectImages.length > 1 && (
                   <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
                     {projectImages.map((_, idx) => (
                       <button
                         key={idx}
                         onClick={() => setCurrentImageIdx(idx)}
+                        aria-label={`View image ${idx + 1}`}
                         className={cn(
-                          'w-2 h-2 rounded-full transition-all',
-                          idx === currentImageIdx ? 'bg-violet w-6' : 'bg-white/40'
+                          'h-2 rounded-full transition-all',
+                          idx === currentImageIdx ? 'w-6 bg-violet' : 'w-2 bg-white/40'
                         )}
                       />
                     ))}
@@ -203,6 +219,7 @@ export default function ProjectsSection() {
               </div>
             )}
 
+            {/* Project details */}
             <div className="p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-3">
                 <span className="px-3 py-1 rounded-full text-xs font-mono bg-violet/10 text-violet border border-violet/20">

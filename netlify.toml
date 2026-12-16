@@ -1,6 +1,9 @@
 [build]
-command = "npx next build"
-publish = ".next"
+  command = "pnpm build"
+  publish = ".next"
 
 [[plugins]]
-package = "@netlify/plugin-nextjs"
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "18"

@@ -3,9 +3,16 @@ import type { Metadata } from 'next';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'Studio. | Social Media Manager & Content Creator',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://brigitte-escorihuela-portfolio.netlify.app'),
+  title: 'Brigitte Escorihuela | Social Media Manager',
   description:
-    'Creative social media manager specializing in brand strategy, content creation, and community building. Cat-approved results.',
+    'Brigitte Escorihuela — Social Media Manager y diseñadora gráfica: estrategias, comunidades e identidades de marca. / Social Media Manager and graphic designer. / Social Media Manager e graphic designer.',
+  keywords: ['social media manager', 'community manager', 'branding', 'diseño gráfico', 'graphic design', 'Italia'],
+  openGraph: {
+    title: 'Brigitte Escorihuela | Social Media Manager',
+    description: 'Estrategias, comunidades e identidades de marca.',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
@@ -16,7 +23,6 @@ export default function RootLayout({
   return (
     <html lang="es" className="dark">
       <body>
-        <div className="grain-overlay" />
         <Providers>{children}</Providers>
       </body>
     </html>

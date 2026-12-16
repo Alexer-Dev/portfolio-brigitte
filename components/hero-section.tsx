@@ -1,102 +1,67 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
-import { useParallax } from '@/hooks/use-parallax';
+import { ChevronDown } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import SocialLinks from '@/components/social-links';
+import { Sparkle, Orbit, CornerLines, PillLines } from '@/components/ornaments';
 
 export default function HeroSection() {
   const { t } = useI18n();
-  const offset = useParallax(0.3);
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const [heroOpacity, setHeroOpacity] = useState(1);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const windowH = window.innerHeight;
-      const progress = Math.min(scrollY / windowH, 1);
-      setHeroOpacity(1 - progress * 1.2);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const go = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
-    <section
-      id="home"
-      ref={sectionRef}
-      className="relative min-h-screen flex items-center overflow-hidden"
-    >
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ transform: `translateY(${offset}px)` }}
-      >
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-violet/5 blur-[120px]" />
-        <div className="absolute bottom-1/4 right-1/3 w-80 h-80 rounded-full bg-violet/3 blur-[100px]" />
+    <section id="home" className="relative min-h-screen overflow-hidden flex flex-col">
+      <div aria-hidden className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(60% 55% at 50% 58%, hsl(344 68% 22% / .75) 0%, transparent 70%)' }} />
+
+      {/* etiquetas superiores */}
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-6 lg:px-12 pt-24 lg:pt-28 flex justify-between gap-6 text-xs sm:text-sm lg:text-base tracking-[0.18em] text-foreground/55">
+        <span className="max-w-[10rem] sm:max-w-none">{t('hero.labelL')}</span>
+        <span className="text-right">{t('hero.labelR')}</span>
       </div>
 
-      <div
-        className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12"
-        style={{ opacity: Math.max(heroOpacity, 0) }}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center min-h-screen py-24 lg:py-0">
-          <div className="flex flex-col justify-center order-2 lg:order-1">
-            <div className="mb-10">
-              <Image
-                src="/milogo.png"
-                alt="Brigitte Logo"
-                width={320}
-                height={128}
-                className="brightness-0 invert"
-                priority
-              />
-            </div>
+      {/* título gigante detrás de la foto */}
+      <div aria-hidden className="absolute inset-x-0 top-[20%] lg:top-[17%] flex justify-center pointer-events-none select-none">
+        <span className="font-title font-bold leading-none text-[16vw] lg:text-[17vw] tracking-tight text-transparent bg-clip-text hero-in"
+          style={{ backgroundImage: 'linear-gradient(180deg, hsl(38 48% 82%) 0%, hsl(38 40% 70% / .55) 60%, hsl(38 40% 60% / .05) 100%)' }}>
+          BRIGITTE
+        </span>
+      </div>
 
-            <p className="text-base sm:text-lg text-muted-foreground max-w-lg mb-10 font-body leading-relaxed">
-              {t('hero.subtitle')}
-            </p>
+      {/* órbita fina alrededor de la foto */}
+      <Orbit className="absolute z-[5] left-1/2 -translate-x-1/2 top-[34%] w-[120vw] max-w-[1100px] hidden sm:block" />
+      <CornerLines className="absolute z-[5] left-4 top-36 w-16 lg:w-24 hidden md:block" />
+      <Sparkle className="absolute z-[5] right-[14%] top-[30%] w-4 h-4" twinkle />
 
-            <div>
-              <button
-                onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}
-                className="px-8 py-3 bg-violet hover:bg-violet-light text-white rounded-full font-body text-sm tracking-wide transition-all duration-300 violet-glow hover:scale-105"
-              >
-                {t('hero.cta.contact')}
-              </button>
-            </div>
+      <div className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 lg:px-12 grid lg:grid-cols-[1fr_auto_1fr] items-end">
+        <div className="order-2 lg:order-1 pb-16 lg:pb-24 lg:max-w-xs text-center lg:text-left mx-auto lg:mx-0">
+          <p className="font-display text-2xl leading-snug text-champagne">{t('hero.statement')}</p>
+          <div className="relative mt-7 inline-flex items-center gap-2 px-6 h-12 text-sm text-foreground/85">
+            <PillLines className="absolute inset-0 w-full h-full" />
+            <span className="relative">{t('hero.avail')}</span><Sparkle className="relative w-3.5 h-3.5" twinkle />
           </div>
-
-          <div className="relative flex items-center justify-center order-1 lg:order-2">
-            <div className="relative w-full max-w-md lg:max-w-lg xl:max-w-xl mx-auto">
-              <div className="absolute -inset-4 bg-gradient-to-br from-violet/20 via-transparent to-violet/10 rounded-2xl blur-2xl" />
-              <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-violet/10 blur-3xl animate-float" />
-              <div className="absolute -bottom-6 -left-6 w-24 h-24 rounded-full bg-violet/15 blur-2xl animate-float" style={{ animationDelay: '3s' }} />
-
-              <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-card aspect-[3/4]">
-                <img
-                  src="https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=800"
-                  alt="Brigitte - Creative Social Media Manager"
-                  className="w-full h-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-r from-violet/5 to-transparent" />
-              </div>
-
-              <div className="absolute -top-3 -left-3 w-6 h-6 border-t-2 border-l-2 border-violet/40 rounded-tl-lg" />
-              <div className="absolute -top-3 -right-3 w-6 h-6 border-t-2 border-r-2 border-violet/40 rounded-tr-lg" />
-              <div className="absolute -bottom-3 -left-3 w-6 h-6 border-b-2 border-l-2 border-violet/40 rounded-bl-lg" />
-              <div className="absolute -bottom-3 -right-3 w-6 h-6 border-b-2 border-r-2 border-violet/40 rounded-br-lg" />
-            </div>
+          <div className="mt-6 flex flex-wrap gap-3 justify-center lg:justify-start">
+            <button onClick={() => go('#contact')} className="h-12 px-7 rounded-full bg-champagne text-background text-sm font-medium hover:bg-champagne-soft transition-colors">{t('hero.contact')}</button>
+            <button onClick={() => go('#about')} className="h-12 px-7 rounded-full border border-champagne/50 text-champagne text-sm hover:bg-champagne/10 transition-colors">{t('hero.about')}</button>
           </div>
+        </div>
+
+        <div className="order-1 lg:order-2 relative flex justify-center self-end mt-24 lg:mt-0">
+          <div className="relative w-[92vw] max-w-[540px] lg:w-[min(42vw,610px)] hero-in" style={{ animationDelay: '.15s' }}>
+            <Image src="/brigitte-cutout-5.webp" alt="Brigitte Escorihuela, Social Media Manager" width={1000} height={1122} priority className="w-full h-auto" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-background to-transparent" />
+          </div>
+        </div>
+
+        <div className="order-3 pb-16 lg:pb-24 lg:justify-self-end text-center lg:text-right lg:max-w-[16rem]">
+          <p className="text-foreground/70 text-sm leading-relaxed">{t('hero.short')}</p>
+          <p className="mt-6 mb-3 text-[11px] tracking-[0.18em] text-foreground/45">{t('hero.social')}</p>
+          <SocialLinks className="justify-center lg:justify-end" />
         </div>
       </div>
 
-      <button
-        onClick={() => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground hover:text-violet transition-colors duration-300"
-      >
+      <button onClick={() => go('#about')} aria-label="Scroll" className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 p-2 text-champagne/60 hover:text-champagne">
         <ChevronDown className="w-6 h-6 animate-bounce" />
       </button>
     </section>

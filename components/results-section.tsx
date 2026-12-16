@@ -9,6 +9,7 @@ import { useI18n } from '@/lib/i18n';
 import { Quote, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Single animated metric card */
 function MetricCard({ metric }: { metric: Result }) {
   const { count, ref } = useCounter(metric.metric_value, 2000);
 
@@ -17,6 +18,7 @@ function MetricCard({ metric }: { metric: Result }) {
       ref={ref}
       className="relative flex-shrink-0 w-72 p-6 rounded-xl border border-white/5 bg-white/[0.02] hover:border-violet/20 transition-all duration-500 group"
     >
+      {/* Highlight line that appears on hover */}
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-violet/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       <p className="text-4xl font-display text-violet violet-glow-text mb-2">{count}</p>
       <p className="font-body text-foreground text-sm font-medium">{metric.metric_label}</p>
@@ -33,28 +35,26 @@ export default function ResultsSection() {
   const revealRef = useScrollReveal();
   const marqueeRef = useRef<HTMLDivElement>(null);
 
+  // Fetch results and testimonials in parallel
   useEffect(() => {
-    const fetchData = async () => {
-      const [resultsRes, testimonialsRes] = await Promise.all([
-        supabase.from('results').select('*').order('sort_order', { ascending: true }),
-        supabase.from('testimonials').select('*').order('sort_order', { ascending: true }),
-      ]);
+    Promise.all([
+      supabase.from('results').select('*').order('sort_order', { ascending: true }),
+      supabase.from('testimonials').select('*').order('sort_order', { ascending: true }),
+    ]).then(([resultsRes, testimonialsRes]) => {
       if (resultsRes.data) setResults(resultsRes.data);
       if (testimonialsRes.data) setTestimonials(testimonialsRes.data);
-    };
-    fetchData();
+    });
   }, []);
 
-  const nextTestimonial = () => {
+  const goToNext = () =>
     setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
-  };
 
-  const prevTestimonial = () => {
+  const goToPrev = () =>
     setActiveTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
 
   return (
     <section id="results" className="relative py-32" ref={revealRef}>
+      {/* Section header */}
       <div className="px-6 max-w-7xl mx-auto mb-16">
         <div className="scroll-reveal">
           <span className="font-mono text-xs tracking-widest text-violet uppercase">
@@ -66,21 +66,22 @@ export default function ResultsSection() {
         </div>
       </div>
 
+      {/* Scrolling metrics marquee */}
       <div className="scroll-reveal overflow-hidden mb-20">
         <div ref={marqueeRef} className="flex gap-6 px-6">
           <div className="flex gap-6 animate-marquee">
-            {results.map((r) => (
-              <MetricCard key={r.id} metric={r} />
-            ))}
-            {results.map((r) => (
-              <MetricCard key={`dup-${r.id}`} metric={r} />
+            {/* Duplicate the list so the marquee loops seamlessly */}
+            {[...results, ...results].map((r, i) => (
+              <MetricCard key={`${r.id}-${i}`} metric={r} />
             ))}
           </div>
         </div>
       </div>
 
+      {/* Photo grid + testimonials */}
       <div className="px-6 max-w-7xl mx-auto scroll-reveal">
         <div className="grid lg:grid-cols-2 gap-12 items-start">
+          {/* 2×2 image grid from the first 4 results */}
           <div className="grid grid-cols-2 gap-3">
             {results.slice(0, 4).map((r) => (
               <div
@@ -101,9 +102,11 @@ export default function ResultsSection() {
             ))}
           </div>
 
+          {/* Testimonial carousel */}
           {testimonials.length > 0 && (
             <div className="flex flex-col justify-center">
               <Quote className="w-10 h-10 text-violet/30 mb-6" />
+
               <div className="relative min-h-[200px]">
                 {testimonials.map((testimonial, i) => (
                   <div
@@ -131,9 +134,12 @@ export default function ResultsSection() {
                   </div>
                 ))}
               </div>
+
+              {/* Prev / Next controls */}
               <div className="flex items-center gap-3 mt-8">
                 <button
-                  onClick={prevTestimonial}
+                  onClick={goToPrev}
+                  aria-label="Previous testimonial"
                   className="p-2 rounded-full border border-white/10 hover:border-violet/30 transition-all"
                 >
                   <ChevronLeft className="w-4 h-4 text-muted-foreground" />
@@ -143,6 +149,7 @@ export default function ResultsSection() {
                     <button
                       key={i}
                       onClick={() => setActiveTestimonial(i)}
+                      aria-label={`Go to testimonial ${i + 1}`}
                       className={cn(
                         'h-1.5 rounded-full transition-all duration-300',
                         i === activeTestimonial ? 'w-6 bg-violet' : 'w-1.5 bg-white/20'
@@ -151,7 +158,8 @@ export default function ResultsSection() {
                   ))}
                 </div>
                 <button
-                  onClick={nextTestimonial}
+                  onClick={goToNext}
+                  aria-label="Next testimonial"
                   className="p-2 rounded-full border border-white/10 hover:border-violet/30 transition-all"
                 >
                   <ChevronRight className="w-4 h-4 text-muted-foreground" />

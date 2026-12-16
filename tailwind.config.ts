@@ -10,9 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['DM Serif Display', 'serif'],
-        body: ['Space Grotesk', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        display: ['Questrial', 'Josefin Sans', 'sans-serif'],
+        title: ['Century Schoolbook', 'Century Schoolbook L', 'Georgia', 'serif'],
+        body: ['Questrial', 'Jost', 'sans-serif'],
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
@@ -57,13 +57,8 @@ const config: Config = {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        violet: {
-          glow: 'hsl(270 80% 60%)',
-          soft: 'hsl(270 40% 30%)',
-          DEFAULT: 'hsl(270 60% 55%)',
-          light: 'hsl(270 60% 70%)',
-          dark: 'hsl(270 60% 35%)',
-        },
+        wine: { DEFAULT: 'hsl(var(--primary))', light: 'hsl(344 60% 42%)' },
+        champagne: { DEFAULT: 'hsl(var(--accent))', soft: 'hsl(38 40% 90%)' },
         chart: {
           '1': 'hsl(var(--chart-1))',
           '2': 'hsl(var(--chart-2))',
