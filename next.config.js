@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Exportación estática: genera la carpeta /out (Cloudflare Pages, GitHub Pages, Netlify...)
+  output: 'export',
   eslint: {
     ignoreDuringBuilds: true,
   },
