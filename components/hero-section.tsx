@@ -36,7 +36,7 @@ export default function HeroSection() {
 
       <div className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 lg:px-12 grid lg:grid-cols-[1fr_auto_1fr] items-end">
         <div className="order-2 lg:order-1 pb-16 lg:pb-24 lg:max-w-xs text-center lg:text-left mx-auto lg:mx-0">
-          <p className="font-display text-2xl leading-snug text-champagne">{t('hero.statement')}</p>
+          <p className="font-display text-2xl leading-snug text-champagne whitespace-pre-line">{t('hero.statement')}</p>
           <div className="relative mt-7 inline-flex items-center gap-2 px-6 h-12 text-sm text-foreground/85">
             <PillLines className="absolute inset-0 w-full h-full" />
             <span className="relative">{t('hero.avail')}</span><Sparkle className="relative w-3.5 h-3.5" twinkle />

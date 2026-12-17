@@ -65,7 +65,7 @@ const T: Record<string, L3> = {
   'case.instagram': { es: 'Ver en Instagram', en: 'View on Instagram', it: 'Vedi su Instagram' },
   'hero.labelL': { es: 'Social Media Manager y diseñadora gráfica', en: 'Social Media Manager and graphic designer', it: 'Social Media Manager e graphic designer' },
   'hero.labelR': { es: 'Portfolio creativo', en: 'Creative portfolio', it: 'Portfolio creativo' },
-  'hero.statement': { es: 'Creo estrategias y marcas que conectan', en: 'I create strategies and brands that connect', it: 'Creo strategie e brand che connettono' },
+  'hero.statement': { es: 'Creo estrategias\ny marcas que conectan', en: 'I create strategies\nand brands that connect', it: 'Creo strategie\ne brand che connettono' },
   'hero.short': {
     es: 'Apasionada de las redes sociales, con experiencia en la gestión de comunidades e identidades de marca.',
     en: 'Passionate about social media, with experience in community management and brand identities.',
@@ -75,7 +75,7 @@ const T: Record<string, L3> = {
   'tools.title': { es: 'Herramientas que uso', en: 'Tools I use', it: 'Strumenti che uso' },
   'cta.title': { es: 'Creemos algo increíble', en: "Let's create something amazing", it: 'Creiamo qualcosa di straordinario' },
   'cta.open': { es: 'Estoy abierta a nuevos proyectos', en: "I'm open to new projects", it: 'Sono aperta a nuovi progetti' },
-  'cta.sub': { es: 'Construyamos juntos algo con impacto y belleza.', en: "Let's build something impactful and beautiful together.", it: "Costruiamo insieme qualcosa d'impatto e bello." },
+  'cta.sub': { es: 'Construyamos\njuntos tu proyecto', en: "Let's build\nyour project together", it: 'Costruiamo\ninsieme il tuo progetto' },
   'thanks': { es: 'Gracias por visitarme', en: 'Thank you for visiting', it: 'Grazie per la visita' },
   'case.selected': { es: 'Proyectos seleccionados', en: 'Selected projects', it: 'Progetti selezionati' },
   'logos.hint': { es: 'Toca un logo para ver el original a color', en: 'Tap a logo to see the original in colour', it: "Tocca un logo per vedere l'originale a colori" },

@@ -31,13 +31,13 @@ export default function ContactSection() {
       <div className="max-w-6xl mx-auto relative">
         <div className="reveal">
           <h2 className="text-4xl sm:text-6xl text-champagne leading-[1.05] max-w-3xl">{t('cta.title')} <Sparkle className="w-6 h-6 align-top" twinkle /></h2>
-          <p className="mt-5 text-foreground/70 text-lg max-w-xl">{t('cta.sub')}</p>
+          <p className="mt-5 text-foreground/70 text-lg max-w-xl whitespace-pre-line">{t('cta.sub')}</p>
         </div>
 
         <div className="mt-14 grid lg:grid-cols-[auto_1fr_1.1fr] gap-10 lg:gap-14 items-start">
           <div className="reveal relative w-48 sm:w-56 mx-auto lg:mx-0">
             <div className="border border-white/15 bg-card aspect-[4/5] overflow-hidden">
-              <Image src="/brigitte-cutout.webp" alt="" aria-hidden width={894} height={1252} className="w-full h-full object-cover object-top grayscale contrast-110" />
+              <Image src="/brigitte-cutout.webp" alt="" aria-hidden width={894} height={1252} className="w-full h-full object-cover object-top grayscale contrast-110" style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 60%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 60%, transparent 100%)' }} />
             </div>
             <Swirl className="absolute -bottom-10 -left-10 w-40 -z-10" />
           </div>
